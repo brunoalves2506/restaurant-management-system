@@ -81,8 +81,8 @@ public class Payment {
         if (amountPaid.compareTo(getValue()) < 0){
             throw new IllegalStateException("The amount paid is not sufficient.");
         }
-        this.paymentRealized = true;
         service.closeService();
+        this.paymentRealized = true;
         setDateTime();
     }
 

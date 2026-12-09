@@ -55,13 +55,19 @@ public class Order {
         if (orderItens.isEmpty()){
             throw new IllegalArgumentException("Order cannot be empty");
         }
-        if (sendToKitchen == true){
+        if (sendToKitchen){
             throw new IllegalArgumentException("Order" + id + "was already sent");
         }
         this.sendToKitchen = true;
         for (OrderItem o : orderItens) {
+            if (o.getItemStatus() != OrderItem.ItemStatus.PENDING) {
+                throw new IllegalStateException("The item " + o.getId() + " is not pending");
+            }
+        }
+        for (OrderItem o : orderItens){
             o.markSent();
         }
+        this.sendToKitchen = true;
     }
 
     public void addItem(OrderItem item) {

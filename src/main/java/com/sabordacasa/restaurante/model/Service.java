@@ -119,6 +119,9 @@ public class Service {
     }
 
     public BigDecimal calculateServiceTax(){
+        if (!chargeAFee){
+            this.serviceTax = new BigDecimal("0.0");
+        }
         if (getTotalPrice().compareTo(BigDecimal.ZERO) <= 0){
             throw new IllegalStateException("The total price cannot be negative.");
         }
