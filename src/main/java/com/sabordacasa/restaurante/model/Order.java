@@ -58,7 +58,6 @@ public class Order {
         if (sendToKitchen){
             throw new IllegalArgumentException("Order" + id + "was already sent");
         }
-        this.sendToKitchen = true;
         for (OrderItem o : orderItens) {
             if (o.getItemStatus() != OrderItem.ItemStatus.PENDING) {
                 throw new IllegalStateException("The item " + o.getId() + " is not pending");
