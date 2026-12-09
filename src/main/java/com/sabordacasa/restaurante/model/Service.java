@@ -1,5 +1,6 @@
 package com.sabordacasa.restaurante.model;
 
+import java.math.RoundingMode;
 import java.sql.Array;
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
@@ -120,10 +121,7 @@ public class Service {
 
     public BigDecimal calculateServiceTax(){
         if (!chargeAFee){
-            this.serviceTax = new BigDecimal("0.0");
-        }
-        if (getTotalPrice().compareTo(BigDecimal.ZERO) <= 0){
-            throw new IllegalStateException("The total price cannot be negative.");
+            return BigDecimal.ZERO;
         }
         return getTotalPrice().multiply(serviceTax);
     }
@@ -156,10 +154,9 @@ public class Service {
         if (!closureRequested){
             throw new IllegalStateException("The closure is not requested.");
         }
-        BigDecimal discount = getTotalPrice().multiply(this.discount);
-        BigDecimal serviceTax = getTotalPrice().multiply(this.serviceTax);
-        BigDecimal total = getTotalPrice().subtract(discount).add(serviceTax);
-        return total;
+        BigDecimal discountValue = getTotalPrice().multiply(this.discount);
+        BigDecimal total = getTotalPrice().subtract(discountValue).add(calculateServiceTax());
+        return total.setScale(2, RoundingMode.HALF_UP);
     }
 
     public BigDecimal splitOrder(int parts){
