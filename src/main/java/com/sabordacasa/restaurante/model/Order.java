@@ -45,6 +45,10 @@ public class Order {
         return dateTime;
     }
 
+    public boolean isSendToKitchen() {
+        return sendToKitchen;
+    }
+
     //Methods
 
     public void sendToKitchen(){
@@ -55,6 +59,9 @@ public class Order {
             throw new IllegalArgumentException("Order" + id + "was already sent");
         }
         this.sendToKitchen = true;
+        for (OrderItem o : orderItens) {
+            o.markSent();
+        }
     }
 
     public void addItem(OrderItem item) {
@@ -73,11 +80,8 @@ public class Order {
         orderItens.add(item);
     }
 
-    public void verifyItens(){
-        for (OrderItem o : orderItens){
-            if (o.getItemStatus() == OrderItem.ItemStatus.CANCELED){}
-            orderItens.remove(o);
-        }
+    public void removeCanceledItem(){
+        orderItens.removeIf(item -> item.getItemStatus() == OrderItem.ItemStatus.CANCELED);
     }
 
     public BigDecimal getTotalPrice(){

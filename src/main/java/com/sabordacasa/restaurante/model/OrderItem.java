@@ -92,6 +92,19 @@ public class OrderItem {
         this.itemStatus = ItemStatus.CANCELED;
     }
 
+    public void markSent(){
+        if (itemStatus == ItemStatus.CANCELED) {
+            throw new IllegalStateException("Item " + id + " was canceled");
+        }
+        if (itemStatus == ItemStatus.FINISHED) {
+            throw new IllegalStateException("Item " + id + " is already finished");
+        }
+        if (itemStatus == ItemStatus.SENT) {
+            throw new IllegalStateException("Item " + id + " already sent");
+        }
+        this.itemStatus = ItemStatus.SENT;
+    }
+
     public void markFinished() {
         if (itemStatus == ItemStatus.CANCELED) {
             throw new IllegalStateException("Item " + id + " was canceled");

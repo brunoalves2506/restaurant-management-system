@@ -12,8 +12,8 @@ public class Waiter extends Employee{
 
     //Methods
 
-    public void submitOrder(){
-
+    public void submitOrder(Order order){
+        order.sendToKitchen();
     }
 
     public void requestClosure(Service service){
