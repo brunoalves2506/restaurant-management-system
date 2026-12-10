@@ -16,13 +16,13 @@ public class Service {
     private final int id;
     private LocalDateTime openingDate;
     private LocalDateTime closingDate;
-    private boolean chargeAFee;
     private BigDecimal serviceTax;
     private BigDecimal discount = BigDecimal.ZERO;
     private Waiter waiter;
     private Table table;
     private List<Order> orders = new ArrayList<>();
     private List<Table> tables = new ArrayList<>();
+    private boolean chargeAFee;
     private boolean closureRequested;
     private boolean closed;
 
@@ -66,13 +66,17 @@ public class Service {
         return discount;
     }
 
-    public void setDiscount(BigDecimal discount) {
+    public void checkOpenForChanges(){
         if (closed){
             throw new IllegalStateException("The attendance is already closed.");
         }
         if (closureRequested){
             throw new IllegalStateException("This service already is closure requested.");
         }
+    }
+
+    public void setDiscount(BigDecimal discount) {
+        checkOpenForChanges();
         if (discount == null
                 || discount.compareTo(BigDecimal.ZERO) < 0
                 || discount.compareTo(BigDecimal.ONE) > 0) {
@@ -107,14 +111,9 @@ public class Service {
     }
 
     public void addOrder(Order order){
-        if (closureRequested){
-            throw new IllegalStateException("This service already is closure requested.");
-        }
+        checkOpenForChanges();
         if (order == null){
             throw new IllegalArgumentException("Order cannot be null");
-        }
-        if (closed){
-            throw new IllegalStateException("The attendance is already closed.");
         }
         orders.add(order);
         System.out.println("Order has been added.");
@@ -136,12 +135,7 @@ public class Service {
     }
 
     public void removeFee(){
-        if (closed){
-            throw new IllegalStateException("The attendance is already closed.");
-        }
-        if (closureRequested){
-            throw new IllegalStateException("This service already is closure requested.");
-        }
+        checkOpenForChanges();
         if (!chargeAFee){
             throw new IllegalStateException("The charge already removed.");
         }
@@ -149,12 +143,7 @@ public class Service {
     }
 
     public void returnFee(){
-        if (closed){
-            throw new IllegalStateException("The attendance is already closed.");
-        }
-        if (closureRequested){
-            throw new IllegalStateException("This service already is closure requested.");
-        }
+        checkOpenForChanges();
         if (chargeAFee){
             throw new IllegalStateException("The charge already being charged.");
         }
@@ -162,12 +151,7 @@ public class Service {
     }
 
     public void applyDiscount(BigDecimal discount){
-        if (closed){
-            throw new IllegalStateException("The attendance is already closed.");
-        }
-        if (closureRequested){
-            throw new IllegalStateException("This service already is closure requested.");
-        }
+        checkOpenForChanges();
         if (discount == null){
             throw new IllegalArgumentException("Discount cannot be null");
         }
@@ -209,12 +193,7 @@ public class Service {
     }
 
     public void requestClosure(){
-        if (closed){
-            throw new IllegalStateException("The attendance is already closed.");
-        }
-        if (closureRequested){
-            throw new IllegalStateException("The closure is already requested.");
-        }
+        checkOpenForChanges();
         closureRequested = true;
     }
 
@@ -226,7 +205,19 @@ public class Service {
             throw new IllegalStateException("The Service is already closed.");
         }
         this.closed = true;
+        liberateTables();
         setClosingDate();
+    }
+
+    private void liberateTables(){
+        if (!closed){
+            throw new IllegalStateException("This service is not closed yet.");
+        }
+        this.table.release();
+        for (Table t : tables){
+            t.release();
+        }
+        tables.clear();
     }
 
     @Override
