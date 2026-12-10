@@ -28,6 +28,7 @@ public class Cook extends Employee{
     //Methods
 
     public void notifyFinished(OrderItem orderItem){
+        requireActive();
         if (orderItem.getItemStatus() == OrderItem.ItemStatus.FINISHED){
             throw new IllegalStateException("This order item already finished.");
         }

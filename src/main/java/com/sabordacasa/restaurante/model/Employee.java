@@ -35,6 +35,12 @@ public class Employee {
         return active;
     }
 
+    public void requireActive() {
+        if (!active){
+            throw new IllegalStateException("Employee is not active.");
+        }
+    }
+
     //Methods
 
     public void activate(){

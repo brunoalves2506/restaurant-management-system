@@ -11,6 +11,7 @@ public class Host extends Employee{
     //Methods
 
     public void allocateClients(Table table){
+        requireActive();
         if (!table.isFree()){
             throw new IllegalStateException("Only able to allocate clients on a free table.");
         }

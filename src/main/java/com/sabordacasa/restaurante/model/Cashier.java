@@ -15,6 +15,7 @@ public class Cashier extends Employee{
     //Methods
 
     public void receivePayment (Cashier cashier, Payment payment, BigDecimal amountPaid){
+        requireActive();
         if (payment == null){
             throw new IllegalArgumentException("The payment cannot be null.");
         }
@@ -25,6 +26,7 @@ public class Cashier extends Employee{
     }
 
     public void applyDiscount(Cashier cashier, Service service, BigDecimal discount){
+        requireActive();
         if (cashier != this){
             throw new IllegalArgumentException("The cashier is not the same.");
         }

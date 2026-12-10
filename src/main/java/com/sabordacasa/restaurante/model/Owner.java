@@ -13,6 +13,7 @@ public class Owner extends Employee{
     //Methods
 
     public void applyDiscount(Owner owner, Service service, BigDecimal discount){
+        requireActive();
         if (owner != this){
             throw new IllegalArgumentException("The cashier is not the same.");
         }
@@ -20,6 +21,7 @@ public class Owner extends Employee{
     }
 
     public void cancelOrderItem (OrderItem orderItem){
+        requireActive();
         orderItem.cancelOderItem(this);
     }
 
