@@ -70,7 +70,13 @@ public class Order {
     }
 
     public void addItem(OrderItem item) {
-        if (item == null){
+        if (orderItens.contains(item)){
+            throw new IllegalArgumentException("The item " + item.getId() + " already exists");
+        }
+        if (this.sendToKitchen == true){
+            throw new IllegalStateException("Order" + id + "was already sent");
+        }
+        if (item== null){
             throw new IllegalArgumentException("Item cannot be null");
         }
         if (item.getItemStatus() == OrderItem.ItemStatus.FINISHED){

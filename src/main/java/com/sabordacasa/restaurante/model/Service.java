@@ -55,9 +55,6 @@ public class Service {
     }
 
     private void setClosingDate(){
-        if (closed){
-            throw new IllegalStateException("The attendance is already closed.");
-        }
         this.closingDate = LocalDateTime.now();
     }
 
