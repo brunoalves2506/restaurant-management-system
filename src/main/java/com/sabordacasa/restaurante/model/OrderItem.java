@@ -32,6 +32,9 @@ public class OrderItem {
 
     public OrderItem(int id, MenuItem menuItem, int quantity, String annotation, SideDish sideDish) {
         this.id = id;
+        if (!menuItem.availableToday()){
+            throw new IllegalStateException("menuItem is not available today");
+        }
         this.menuItem = menuItem;
         setQuantity(quantity);
         this.annotation = annotation;
@@ -92,7 +95,7 @@ public class OrderItem {
         this.itemStatus = ItemStatus.CANCELED;
     }
 
-    public void markSent(){
+    void markSent(){
         if (itemStatus == ItemStatus.CANCELED) {
             throw new IllegalStateException("Item " + id + " was canceled");
         }
@@ -105,7 +108,7 @@ public class OrderItem {
         this.itemStatus = ItemStatus.SENT;
     }
 
-    public void markFinished() {
+    void markFinished() {
         if (itemStatus == ItemStatus.CANCELED) {
             throw new IllegalStateException("Item " + id + " was canceled");
         }

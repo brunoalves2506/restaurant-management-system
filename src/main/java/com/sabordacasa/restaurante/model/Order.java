@@ -65,6 +65,7 @@ public class Order {
         }
         for (OrderItem o : orderItens){
             o.markSent();
+            o.getMenuItem().consumeIngredients(o.getQuantity());
         }
         this.sendToKitchen = true;
     }

@@ -66,7 +66,7 @@ public class Service {
         return discount;
     }
 
-    public void checkOpenForChanges(){
+    private void checkOpenForChanges(){
         if (closed){
             throw new IllegalStateException("The attendance is already closed.");
         }
@@ -75,7 +75,7 @@ public class Service {
         }
     }
 
-    public void setDiscount(BigDecimal discount) {
+    void setDiscount(BigDecimal discount) {
         checkOpenForChanges();
         if (discount == null
                 || discount.compareTo(BigDecimal.ZERO) < 0
@@ -150,7 +150,7 @@ public class Service {
         chargeAFee = true;
     }
 
-    public void applyDiscount(BigDecimal discount){
+    void applyDiscount(BigDecimal discount){
         checkOpenForChanges();
         if (discount == null){
             throw new IllegalArgumentException("Discount cannot be null");

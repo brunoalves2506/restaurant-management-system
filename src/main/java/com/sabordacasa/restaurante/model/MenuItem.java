@@ -3,6 +3,8 @@ package com.sabordacasa.restaurante.model;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 //Item do Cardápio
 
@@ -21,6 +23,7 @@ public class MenuItem {
     private BigDecimal price;
     private Category category;
     private DayOfWeek restrictedDay;
+    private List<RecipeItem> recipe = new ArrayList<>();
     private boolean ingredientRunningOut;
 
     //Constructor
@@ -49,10 +52,6 @@ public class MenuItem {
 
     public BigDecimal getPrice() {
         return price;
-    }
-
-    public void setPrice(BigDecimal price) {
-        this.price = price;
     }
 
     public Category getCategory() {
@@ -89,6 +88,35 @@ public class MenuItem {
             throw new IllegalArgumentException("Price cannot be null or negative");
         }
         this.price = newPrice;
+    }
+
+    public void addIngredient(RecipeItem ingredient){
+        if (ingredient == null){
+            throw new IllegalArgumentException("Ingredient cannot be null");
+        }
+        recipe.add(ingredient);
+    }
+
+    public boolean canBePreparated(int portions){
+        if (portions <= 0){
+            throw new IllegalArgumentException("Portions cannot be zero or negative");
+        }
+        for (RecipeItem r : recipe){
+            int needed = r.getQuantity();
+            if (r.getIngredient().getQuantity() < needed){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    void consumeIngredients(int portions){
+        if (!canBePreparated(portions)){
+            throw new IllegalStateException("Quantity of ingredients is insufficient.");
+        }
+        for (RecipeItem r : recipe){
+            r.getIngredient().removeQuantity(r.getQuantity() * portions);
+        }
     }
 
     @Override
