@@ -55,6 +55,9 @@ public class Service {
     }
 
     private void setClosingDate(){
+        if (closed){
+            throw new IllegalStateException("The attendance is already closed.");
+        }
         this.closingDate = LocalDateTime.now();
     }
 
@@ -67,6 +70,12 @@ public class Service {
     }
 
     public void setDiscount(BigDecimal discount) {
+        if (closed){
+            throw new IllegalStateException("The attendance is already closed.");
+        }
+        if (closureRequested){
+            throw new IllegalStateException("This service already is closure requested.");
+        }
         if (discount == null
                 || discount.compareTo(BigDecimal.ZERO) < 0
                 || discount.compareTo(BigDecimal.ONE) > 0) {
@@ -101,6 +110,9 @@ public class Service {
     }
 
     public void addOrder(Order order){
+        if (closureRequested){
+            throw new IllegalStateException("This service already is closure requested.");
+        }
         if (order == null){
             throw new IllegalArgumentException("Order cannot be null");
         }
@@ -127,6 +139,12 @@ public class Service {
     }
 
     public void removeFee(){
+        if (closed){
+            throw new IllegalStateException("The attendance is already closed.");
+        }
+        if (closureRequested){
+            throw new IllegalStateException("This service already is closure requested.");
+        }
         if (!chargeAFee){
             throw new IllegalStateException("The charge already removed.");
         }
@@ -134,6 +152,12 @@ public class Service {
     }
 
     public void returnFee(){
+        if (closed){
+            throw new IllegalStateException("The attendance is already closed.");
+        }
+        if (closureRequested){
+            throw new IllegalStateException("This service already is closure requested.");
+        }
         if (chargeAFee){
             throw new IllegalStateException("The charge already being charged.");
         }
@@ -141,6 +165,12 @@ public class Service {
     }
 
     public void applyDiscount(BigDecimal discount){
+        if (closed){
+            throw new IllegalStateException("The attendance is already closed.");
+        }
+        if (closureRequested){
+            throw new IllegalStateException("This service already is closure requested.");
+        }
         if (discount == null){
             throw new IllegalArgumentException("Discount cannot be null");
         }
@@ -159,17 +189,32 @@ public class Service {
         return total.setScale(2, RoundingMode.HALF_UP);
     }
 
-    public BigDecimal splitOrder(int parts){
-        if (!closureRequested){
+    public List<BigDecimal> splitOrder(int parts) {
+        if (closed){
+            throw new IllegalStateException("The attendance is already closed.");
+        }
+        if (!closureRequested) {
             throw new IllegalStateException("The closure is not requested.");
         }
-        if (parts <= 0){
-            throw new IllegalStateException("The parts cannot be negative.");
+        if (parts <= 0) {
+            throw new IllegalArgumentException("The parts must be greater than zero.");
         }
-        return calculateTotal().divide(new BigDecimal(parts));
+        BigDecimal total = calculateTotal();
+        BigDecimal share = total.divide(BigDecimal.valueOf(parts), 2, RoundingMode.DOWN);
+        BigDecimal remainder = total.subtract(share.multiply(BigDecimal.valueOf(parts)));
+
+        List<BigDecimal> shares = new ArrayList<>();
+        for (int i = 0; i < parts; i++) {
+            shares.add(share);
+        }
+        shares.set(0, share.add(remainder));
+        return shares;
     }
 
     public void requestClosure(){
+        if (closed){
+            throw new IllegalStateException("The attendance is already closed.");
+        }
         if (closureRequested){
             throw new IllegalStateException("The closure is already requested.");
         }
