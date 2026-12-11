@@ -12,6 +12,7 @@ public class Ingredient {
     private BigDecimal price;
     private int quantity;
     private int minimumQuantity;
+    private boolean lowStock;
 
     //Constructor
 
@@ -22,6 +23,9 @@ public class Ingredient {
         this.price = price;
         setQuantity(quantity);
         setMinimumQuantity(minimumQuantity);
+        if (quantity >= minimumQuantity){
+            lowStock = true;
+        }
     }
 
     //Getters and setters
@@ -81,10 +85,6 @@ public class Ingredient {
             throw  new IllegalArgumentException("Insufficient stock");
         }
         this.quantity -= quantity;
-    }
-
-    public boolean isLowStock() {
-        return quantity <= minimumQuantity;
     }
 
 }

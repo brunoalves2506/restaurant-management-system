@@ -35,6 +35,7 @@ public class OrderItem {
         if (!menuItem.availableToday()){
             throw new IllegalStateException("menuItem is not available today");
         }
+        menuItem.consumeIngredients(quantity);
         this.menuItem = menuItem;
         setQuantity(quantity);
         this.annotation = annotation;
